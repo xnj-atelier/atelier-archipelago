@@ -18,27 +18,45 @@ side + roof), pixel-sprite hero/NPCs/badge monsters/pets/mounts, full
 depth sorting (walk behind houses/trees, occluders fade), pixel-tile
 ground, day/night cycle, pixel-panel HUD. Screenshot cover: `?scene=cover`.
 
-Aria, an interior designer, crosses ONE seamless continent (4400×3200):
-snowcap ridge with a mountain pass, a river with three bridges, Mirror Lake,
-Fernwood forest, Dune Flats desert and four style districts (Modern Heights,
-Wabi-Sabi Old Town, Retro Row, Fernwood) joined by roads around Atelier Plaza.
+Aria, an interior designer, crosses ONE seamless continent (9000×6500, v5 —
+over 4x the original landmass): the NW heartland (snowcap ridge, river with
+five bridges, Mirror Lake, Fernwood, Dune Flats, four style districts around
+Atelier Plaza) plus Sakura Vale, the Ember Highlands volcano, Harborlight
+Port on the SE coast, Reedmarsh wetlands, Oasis Bazaar, Onsen Town and
+Windmill Meadows — ten towns joined by an extended road network, with a
+designer e-scooter (V) and fast-travel signposts (discover, then E + number).
 
 Enemies are fictional sigil-badge monsters, each district haunted by its own sigil:
 Nodulix (node triad), Emberbyte (ember crystal), Duolume (twin moons),
 Abyssalune (crescent eye), Loopbyte (square spiral), Vantix (chevrons) — all drawn
 procedurally, no image files, no real-world brands.
 
-Three enterable dungeons (walk to the ◆ arch, press E):
+Four enterable dungeons (3 side + the Mainframe Core finale) (walk to the ◆ arch, press E):
 1. The Occupied Show Home — luxury interior, boss OMNIMIND-9, the First Sigil
 2. AI Data Center — server-rack maze, Abyssalune Core Guardian
 3. The Commission Mansion — timed clear-out + swatch collecting, Emberbyte Prime
 
-Six commissions, material collecting, plaza furniture unlocks, inspiration
+## Main quest (v4) — Destroy THE MAINFRAME
+Six chapters pinned above the commissions (★ tracker + map stars):
+1. Stolen Commissions — uninstall 5 badge monsters
+2. Strange Signals — investigate 3 surveillance relays
+3. Training Data — collect 6 data fragments; the truth: every badge is
+   remote-controlled by THE MAINFRAME, harvesting commissions to own
+   all creation
+4. The Reveal — plaza assembly with all five clients
+5. Into the Core — new final dungeon north through the snow pass;
+   disconnect 3 data nodes to drop the boss shield
+6. Destroy THE MAINFRAME — 3-phase final boss (badge summons + radial
+   shard bullets / laser grid + skill-break shield / enraged bullet
+   spiral), slow-motion explosion, ending screen with stats + credits,
+   then free explore. Progress saves; old saves start at Chapter 1.
+
+Ten commissions, 70 badge monsters, 190+ material nodes, material collecting, plaza furniture unlocks, inspiration
 levels, skills (Q Tape Cyclone / R Inspiration Dash / F Colour Shockwave),
 minimap + Tab big map, boss HP bar, dungeon progress, localStorage save.
 
 ## Controls
-WASD/arrows move · Shift sprint · Space/J tape-measure attack · E talk/enter ·
+WASD/arrows move · Shift sprint/boost · V e-scooter · Space/J tape-measure attack · E talk/enter/fast-travel ·
 Q/R/F skills · Tab big map · N sound · P pause
 
 ## Performance
@@ -56,6 +74,7 @@ camera (no jitter).
 - js/combat.js — AI-badge sigils, enemy AI, procedural badge glyphs
 - js/player.js — Aria + NPC drawing
 - js/quests.js — six commissions
+- js/story.js — 6-chapter main quest, towers/fragments/assembly, final boss AI
 - js/skills.js — skills + pooled particles/text/rings
 - js/render.js — tile-cached static renderer + dungeon layer + scene
 - js/map.js — minimap / big map (pre-rendered base)
@@ -63,13 +82,16 @@ camera (no jitter).
 - js/audio.js — WebAudio synth SFX/ambience
 - js/save.js — localStorage save (v3)
 
-Screenshot staging: ?scene=world|modern|wabi|retro|fern|combat|skills|dialogue|dungeon|boss|map
+Screenshot staging: ?scene=world|modern|wabi|retro|fern|combat|skills|dialogue|dungeon|boss|map|mainframe|ending
 
-## Run / hand in
-Serve `game/` with any static server and open `game/index.html` in desktop
-Chrome (offline, no network requests). Hand-in: `mkdir -p out &&
-MAKEFUN_OUTPUT_DIR=out node main.ts` copies game/ + screenshots/ and writes
-dossier.json via the vendored kit library.
+## Contest packaging TODO (after kit download — not fabricated here)
+- main.ts (Node 22, stdlib only): copy game/ + screenshots/ to /output,
+  write dossier.json via kit buildDossier
+- vendor/makefun-game.ts — copy verbatim from kit
+- screenshots/ — 3–4 real browser renders (≤256 KiB, long side ≤1280)
+- LICENSE (OSI) at repo root
+- AI session transcripts; public GitHub repo created after contest open;
+  Solana wallet bound + entry signature (user does account/wallet personally)
 
 ## v6 — Cyber Pixel Edition: three worlds, pets, mounts, equipment, codex
 
