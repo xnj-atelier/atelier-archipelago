@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier Continent — Destroy THE MAINFRAME</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#10241c;color:#fff;
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+  #game{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
+  #hud.on{opacity:1}
+  .panel{background:linear-gradient(160deg,rgba(16,34,40,.82),rgba(12,26,34,.62));
+    border:1px solid rgba(255,255,255,.30);border-radius:16px;
+    box-shadow:0 12px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.28);
+    backdrop-filter:blur(10px) saturate(1.35)}
+  #status{position:absolute;top:16px;left:16px;padding:12px 16px;min-width:252px}
+  #status .name{font-size:17px;font-weight:800;letter-spacing:.4px}
+  #status .name span{color:#ffd98a;font-size:13px;margin-left:6px}
+  .bar{height:12px;border-radius:7px;background:rgba(255,255,255,.16);margin-top:8px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
+  .bar>div{height:100%;border-radius:7px;transition:width .25s}
+  #hpFill{background:linear-gradient(90deg,#ff7a6b,#ffb199);width:100%}
+  #inspFill{background:linear-gradient(90deg,#ffd98a,#fff3c4);width:0%}
+  .barLabel{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:.88;margin-top:7px;display:flex;justify-content:space-between}
+  #inv{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18);padding:3px 9px 3px 7px;border-radius:20px}
+  .dot{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}
+  #quests{position:absolute;top:16px;right:252px;padding:12px 16px;max-width:330px}
+  #quests h3{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ffd98a;margin-bottom:7px}
+  #quests .q{font-size:13.5px;line-height:1.45;margin-bottom:6px}
+  #quests .q .prog{color:#9fe3ff;font-weight:800}
+  #quests .q .where{opacity:.75;font-size:12px}
+  #quests .empty{font-size:13px;opacity:.85;line-height:1.5}
+  #quests .mainq{background:linear-gradient(160deg,rgba(255,77,109,.30),rgba(255,201,94,.18));
+    border:1px solid rgba(255,217,138,.75);border-radius:12px;padding:9px 11px;margin-bottom:9px;
+    box-shadow:0 0 16px rgba(255,77,109,.28)}
+  #quests .mainq .mt{font-weight:900;color:#ffe9b8;font-size:14px}
+  #quests .mainq .where{opacity:.92}
+  #chapterCard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;pointer-events:none;opacity:0;transition:opacity .6s;
+    background:radial-gradient(ellipse at 50% 45%,rgba(20,6,24,.25),rgba(10,4,18,.72) 80%)}
+  #chapterCard.show{opacity:1}
+  #chapterCard .ch{letter-spacing:6px;text-transform:uppercase;font-size:15px;color:#ff8fa5;font-weight:900}
+  #chapterCard .ct{font-size:min(58px,10vw);font-weight:900;margin:8px 0 6px;text-shadow:0 6px 34px rgba(0,0,0,.7)}
+  #chapterCard .cs{font-size:min(19px,4vw);color:#ffe9b8;font-style:italic}
+  #warning{position:absolute;top:118px;left:50%;transform:translateX(-50%);padding:10px 26px;
+    font-size:17px;font-weight:900;letter-spacing:1px;color:#fff;white-space:nowrap;
+    background:linear-gradient(90deg,rgba(180,10,50,.88),rgba(255,77,109,.88),rgba(180,10,50,.88));
+    border:1px solid #ffb3c2;border-radius:999px;box-shadow:0 0 26px rgba(255,77,109,.65);
+    opacity:0;transition:opacity .3s;pointer-events:none}
+  #warning.show{opacity:1}
+  #bossTrack{position:relative}
+  #bossTrack::after{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg,transparent 0 calc(33.333% - 2px),rgba(10,22,28,.85) calc(33.333% - 2px) 33.333%)}
+  #endingScreen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;background:radial-gradient(ellipse at 50% 35%,rgba(60,30,70,.35),rgba(8,10,26,.88) 82%);
+    transition:opacity .8s;padding:24px}
+  #endingScreen.show{display:flex}
+  #endingScreen .kicker{letter-spacing:6px;text-transform:uppercase;font-size:14px;color:#9fe8a8;font-weight:900}
+  #endingScreen h1{font-size:min(64px,11vw);line-height:1.04;font-weight:900;margin:10px 0 8px;
+    text-shadow:0 6px 34px rgba(0,0,0,.7)}
+  #endingScreen h1 em{font-style:normal;color:#ffd98a}
+  #endingScreen .sub{font-size:min(18px,4vw);max-width:760px;line-height:1.6;opacity:.96}
+  #endingStats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:24px 0 6px}
+  #endingStats .stat{padding:12px 20px;min-width:138px}
+  #endingStats .v{font-size:28px;font-weight:900;color:#ffd98a}
+  #endingStats .k{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;opacity:.85;margin-top:3px}
+  #endingCredits{margin-top:18px;font-size:13.5px;line-height:1.85;opacity:.88}
+  #minimapWrap{position:absolute;top:16px;right:16px;padding:8px;text-align:center}
+  #minimap{display:block;border-radius:10px}
+  #zoneLabel{font-size:12px;font-weight:800;letter-spacing:1px;margin-top:6px;color:#cfeeff;text-transform:uppercase}
+  #mapHint{font-size:10.5px;opacity:.75;margin-top:2px}
+  #controlsHint{position:absolute;left:16px;bottom:14px;padding:8px 14px;font-size:12.5px}
+  #controlsHint b{color:#ffd98a}
+  #toast{position:absolute;left:50%;bottom:118px;transform:translateX(-50%) translateY(16px);padding:11px 22px;
+    font-size:15px;font-weight:700;opacity:0;transition:all .35s;white-space:nowrap}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #dialogue{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);width:min(640px,92vw);
+    padding:16px 20px;display:none}
+  #dialogue.show{display:block}
+  #dialogue .who{color:#ffd98a;font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:12px}
+  #dialogue .text{font-size:16px;line-height:1.55;margin-top:5px}
+  #dialogue .next{font-size:12px;opacity:.75;margin-top:8px}
+  #skillbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;padding:10px 12px}
+  .skill{width:62px;height:62px;border-radius:14px;position:relative;overflow:hidden;
+    background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.06));
+    border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}
+  .skill svg{width:38px;height:38px}
+  .skill .key{position:absolute;top:3px;left:6px;font-size:11px;font-weight:900;color:#ffd98a;text-shadow:0 1px 3px #000}
+  .skill .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(6,14,22,.72);height:0%}
+  .skill .cdnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:900;text-shadow:0 2px 6px #000}
+  .skill.locked{filter:grayscale(1) brightness(.62)}
+  .skill .lock{position:absolute;bottom:3px;right:5px;font-size:10px;font-weight:800;color:#fff}
+  .skill.ready{border-color:#ffd98a;box-shadow:0 0 14px rgba(255,217,138,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+  #bossBar{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:min(620px,80vw);
+    padding:10px 16px 13px;display:none;text-align:center}
+  #bossBar.show{display:block}
+  #bossName{font-weight:900;letter-spacing:2px;text-transform:uppercase;font-size:14px;color:#ffe1a8}
+  #bossTrack{height:14px;border-radius:8px;background:rgba(255,255,255,.16);margin-top:7px;overflow:hidden;border:1px solid rgba(255,255,255,.35)}
+  #bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff4d6d,#ffb199);transition:width .2s}
+  #dungeonInfo{position:absolute;top:96px;left:50%;transform:translateX(-50%);padding:8px 18px;
+    font-size:13.5px;font-weight:700;display:none;white-space:nowrap}
+  #dungeonInfo.show{display:block}
+  #bigmap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(6,16,20,.72);backdrop-filter:blur(4px);pointer-events:none}
+  #bigmap.show{display:flex}
+  #bigmapCard{padding:16px;text-align:center}
+  #bigmapCard h2{font-size:17px;letter-spacing:3px;text-transform:uppercase;color:#ffd98a;margin-bottom:10px}
+  #bigmapCanvas{display:block;border-radius:12px;max-width:92vw;max-height:78vh}
+  #bigmapCard p{font-size:12.5px;opacity:.85;margin-top:9px}
+  #startScreen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;background:radial-gradient(ellipse at 50% 38%,rgba(10,30,34,.18),rgba(6,18,24,.78) 78%);transition:opacity .7s}
+  #startScreen.hide{opacity:0;pointer-events:none}
+  #startScreen .kicker{letter-spacing:5px;text-transform:uppercase;font-size:13px;color:#9fe3ff;font-weight:800}
+  #startScreen h1{font-size:min(72px,11vw);line-height:1.02;font-weight:900;margin:10px 0 6px;
+    text-shadow:0 6px 34px rgba(0,0,0,.65)}
+  #startScreen h1 em{font-style:normal;color:#ffd98a}
+  #startScreen .sub{font-size:min(19px,4vw);opacity:.94;max-width:720px;line-height:1.5;padding:0 18px;
+    text-shadow:0 2px 12px rgba(0,0,0,.8)}
+  .btnRow{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap;justify-content:center}
+  button{pointer-events:auto;cursor:pointer;border:1px solid rgba(255,255,255,.45);border-radius:999px;
+    padding:14px 34px;font-size:16px;font-weight:900;letter-spacing:.6px;color:#17303a;
+    background:linear-gradient(180deg,#ffe9b8,#ffc95e);box-shadow:0 12px 30px rgba(0,0,0,.42),inset 0 1px 0 #fff}
+  button:hover{filter:brightness(1.06)}
+  button.ghost{background:rgba(16,38,48,.72);color:#fff}
+  #startControls{margin-top:24px;padding:12px 22px;font-size:13.5px;line-height:1.9}
+  #startControls b{color:#ffd98a}
+  #pauseScreen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(6,16,20,.55);font-size:34px;font-weight:900;letter-spacing:4px}
+  #pauseScreen.show{display:flex}
+  @media(max-width:900px){#quests{display:none}#controlsHint{display:none}}
+
+  /* ===== v6 CYBER PIXEL ===== */
+  body{background:#07031c;font-family:"Courier New",ui-monospace,monospace}
+  #game{image-rendering:pixelated;image-rendering:crisp-edges}
+  #scanlines{position:absolute;inset:0;pointer-events:none;z-index:40;mix-blend-mode:overlay;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px)}
+  #scanlines::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(20,0,50,.45) 100%)}
+  .panel{background:linear-gradient(160deg,rgba(10,4,40,.88),rgba(30,2,50,.78));
+    border:2px solid #00e5ff;border-radius:4px;
+    box-shadow:0 0 18px rgba(0,229,255,.45),0 0 34px rgba(255,46,166,.25),inset 0 0 22px rgba(124,77,255,.25);
+    backdrop-filter:none}
+  #status .name{color:#00e5ff;text-shadow:0 0 8px #00e5ff,2px 2px 0 #ff2ea6;letter-spacing:1px}
+  #hpFill{background:repeating-linear-gradient(90deg,#ff2ea6 0 10px,#ff5fa2 10px 20px)}
+  #inspFill{background:repeating-linear-gradient(90deg,#00e5ff 0 10px,#69f0ae 10px 20px)}
+  .bar{border-radius:2px;border:1px solid #00e5ff}
+  .chip{border-radius:3px;border:1px solid rgba(0,229,255,.6);background:rgba(0,229,255,.10)}
+  #quests h3{color:#ff2ea6;text-shadow:0 0 8px #ff2ea6}
+  #zoneLabel{color:#00e5ff;text-shadow:0 0 8px #00e5ff}
+  #controlsHint b{color:#ffd740}
+  #startScreen h1{text-shadow:4px 4px 0 #ff2ea6,-3px -3px 0 #00e5ff,0 0 34px rgba(124,77,255,.8)}
+  #startScreen .kicker{color:#00e5ff}
+  button{font-family:inherit;border-radius:4px!important}
+  #sysPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(720px,94vw);max-height:86vh;overflow-y:auto;padding:20px 24px;z-index:60;display:none}
+  #sysPanel.show{display:block}
+  #sysPanel h2{color:#00e5ff;text-shadow:0 0 10px #00e5ff,2px 2px 0 #ff2ea6;font-size:22px;margin-bottom:10px}
+  #sysPanel h2 small{color:#ffd740;font-size:13px;text-shadow:none}
+  #sysPanel h3{color:#ff2ea6;letter-spacing:2px;font-size:13px;margin:14px 0 6px}
+  .sysRow{padding:7px 10px;margin:4px 0;background:rgba(0,229,255,.07);
+    border-left:4px solid #7c4dff;font-size:14.5px;line-height:1.5}
+  .sysRow small{opacity:.85}
+  .sysRow.lore{border-left-color:#ff2ea6}
+  .sysRow.locked{opacity:.55}
+  .sysStats{color:#69f0ae;font-weight:700;margin-bottom:6px}
+  .sysHint{margin-top:14px;opacity:.75;font-size:12.5px}
+
+  /* ===== v7 pixel RPG HUD ===== */
+  body{font-family:"Courier New",ui-monospace,monospace}
+  .panel{background:linear-gradient(180deg,rgba(16,12,44,.92),rgba(10,8,34,.90));
+    border:3px solid #2de2ff;border-radius:0;backdrop-filter:none;
+    box-shadow:0 0 0 3px #12082e,0 0 0 5px #ff2ea6,6px 6px 0 rgba(0,0,0,.55)}
+  #status .name{font-family:"Courier New",monospace;text-transform:uppercase;letter-spacing:2px;color:#ffe9b8}
+  .bar{border-radius:0;border:2px solid #0a0620;background:#241243;height:14px;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+  .bar>div{border-radius:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 6px,transparent 6px 12px)}
+  #hpFill{background-color:#ff4d6d}#inspFill{background-color:#ffd23e}
+  .chip{border-radius:0;border:2px solid #3d2a72;background:#1c1145;font-family:"Courier New",monospace}
+  #quests h3{color:#2de2ff}
+  #quests .mainq{border-radius:0;border:2px solid #ffd23e;background:rgba(90,10,50,.55)}
+  #minimapWrap{padding:6px}
+  #minimap{image-rendering:pixelated;border:2px solid #12082e;display:block}
+  #zoneLabel{font-family:"Courier New",monospace;font-weight:900;letter-spacing:1px;color:#ffe9b8;text-align:center;margin-top:4px}
+  #skillbar{border-radius:0}
+  #dialogue{border-radius:0}
+  #dialogue .who{color:#2de2ff;font-family:"Courier New",monospace;letter-spacing:1px}
+  button{font-family:"Courier New",monospace!important;border-radius:0!important;
+    border:3px solid #2de2ff!important;box-shadow:0 0 0 3px #12082e,5px 5px 0 rgba(0,0,0,.6)!important;
+    text-transform:uppercase;letter-spacing:2px}
+  button:active{transform:translate(3px,3px);box-shadow:0 0 0 3px #12082e,2px 2px 0 rgba(0,0,0,.6)!important}
+  #startScreen h1,#endingScreen h1{font-family:"Courier New",monospace;letter-spacing:3px;
+    text-shadow:4px 4px 0 #ff2ea6,-3px -3px 0 rgba(0,229,255,.8),8px 8px 0 rgba(0,0,0,.55)}
+  .sysRow{border-bottom:2px dashed rgba(45,226,255,.3)}
+  #bossTrack{border-radius:0;border:2px solid #12082e}
+  #bossFill{border-radius:0}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div id="status" class="panel">
+    <div class="name">Aria <span id="levelLabel">Interior Designer · Lv 1</span></div>
+    <div class="barLabel"><span>Health</span><span id="hpText">100 / 100</span></div>
+    <div class="bar"><div id="hpFill"></div></div>
+    <div class="barLabel"><span>Inspiration</span><span id="inspText">0</span></div>
+    <div class="bar"><div id="inspFill"></div></div>
+    <div id="inv"></div>
+  </div>
+  <div id="quests" class="panel"><h3>★ Main Quest · Commissions</h3><div id="questList"></div></div>
+  <div id="minimapWrap" class="panel">
+    <canvas id="minimap" width="216" height="158"></canvas>
+    <div id="zoneLabel">Atelier Plaza</div>
+    <div id="mapHint">Tab — big map</div>
+  </div>
+  <div id="bossBar" class="panel"><div id="bossName">Boss</div><div id="bossTrack"><div id="bossFill"></div></div></div>
+  <div id="warning"></div>
+  <div id="chapterCard"><div class="ch"></div><div class="ct"></div><div class="cs"></div></div>
+  <div id="dungeonInfo" class="panel"></div>
+  <div id="dialogue" class="panel"><div class="who"></div><div class="text"></div><div class="next">Press E to continue</div></div>
+  <div id="toast" class="panel"></div>
+  <div id="controlsHint" class="panel"><b>WASD</b> move · <b>V</b> mount · <b>Space</b> attack · <b>E</b> interact · <b>Q R F</b> skills · <b>B</b> equip · <b>T</b> pets · <b>M</b> mounts · <b>L</b> codex · <b>Tab</b> map</div>
+  <div id="skillbar" class="panel"></div>
+</div>
+<div id="bigmap"><div id="bigmapCard" class="panel">
+  <h2 id="bigmapTitle">Atelier Continent</h2>
+  <canvas id="bigmapCanvas" width="880" height="640"></canvas>
+  <p>◆ dungeon &nbsp;·&nbsp; ✦ fast-travel signpost &nbsp;·&nbsp; ! commission &nbsp;·&nbsp; ★ main quest &nbsp;·&nbsp; ▲ you &nbsp;—&nbsp; Tab / Esc to close</p>
+</div></div>
+<div id="startScreen">
+  <div class="kicker">⬡ Pixel 2.5D RPG · Three worlds · Pets · Mounts · One mastermind ⬡</div>
+  <h1>Atelier <em>Continent</em></h1>
+  <div class="sub">YEAR 20XX. The Signal promised design in four seconds — and stole every commission
+    on the continent. Behind the badge monsters stands THE MAINFRAME, harvesting human creativity
+    to delete the designer. Aria, one tape measure, three worlds: the eroded Real Continent,
+    Cyberspace, and the Memory Dream. Befriend pets, ride a hover sofa, expose the conspiracy,
+    destroy the mastermind. Taste cannot be prompted.</div>
+  <div class="btnRow">
+    <button id="startBtn">Start Designing</button>
+    <button id="continueBtn" class="ghost" style="display:none">Continue</button>
+  </div>
+  <div id="startControls" class="panel">
+    <b>WASD</b> move &nbsp; <b>Shift</b> sprint &nbsp; <b>V</b> summon mount &nbsp; <b>Space / J</b> attack &nbsp; <b>E</b> talk / enter / feed pet / travel<br>
+    <b>Q R F</b> skills &nbsp; <b>B</b> equipment &nbsp; <b>T</b> pets &nbsp; <b>M</b> mounts &nbsp; <b>L</b> lore codex &nbsp; <b>Tab</b> map &nbsp; <b>N</b> sound
+  </div>
+</div>
+<div id="endingScreen">
+  <div class="kicker">★ Main Quest Complete ★</div>
+  <h1>The Continent Is<br><em>Human Again</em></h1>
+  <div class="sub">THE MAINFRAME is uninstalled. Its badges power down mid-sentence, the relays go dark,
+    and every stolen commission flutters home like a paper bird. Odette gets her door — where a door should be.
+    Somewhere, a client says "make it pop", and a human designer smiles.</div>
+  <div id="endingStats"></div>
+  <div class="btnRow"><button id="endingContinue">Continue Exploring</button></div>
+  <div id="endingCredits">Atelier Continent — a designer, a tape measure, and zero prompts.<br>
+  Starring Aria · Odette · Marco · Yuki · Rosa · Fern — and THE MAINFRAME (deceased, uninstalled, unsubscribed).</div>
+</div>
+<div id="scanlines"></div>
+<div id="sysPanel" class="panel"></div>
+<div id="pauseScreen">PAUSED</div>
+<script src="js/world.js"></script>
+<script src="js/dungeon.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/equip.js"></script>
+<script src="js/mount.js"></script>
+<script src="js/pet.js"></script>
+<script src="js/worlds.js"></script>
+<script src="js/codex.js"></script>
+<script src="js/save.js"></script>
+<script src="js/player.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/story.js"></script>
+<script src="js/render.js"></script>
+<script src="js/map.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
